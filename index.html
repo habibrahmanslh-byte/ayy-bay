@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আয় ব্যয়</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4361ee">
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kalpurush', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #28a745;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --background: #f0f2f5;
+            --text: #333333;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #5e72e4;
+            --secondary: #4a56d6;
+            --success: #2dce89;
+            --danger: #f5365c;
+            --warning: #fb6340;
+            --light: #1a2035;
+            --dark: #f8f9fa;
+            --background: #172b4d;
+            --text: #e9ecef;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo {
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-btn, .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover, .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .datetime {
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        /* Section Styles */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .card h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .card .amount {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .income .amount {
+            color: var(--success);
+        }
+
+        .expense .amount {
+            color: var(--danger);
+        }
+
+        .remaining .amount {
+            color: var(--primary);
+        }
+
+        /* Graph Section */
+        .graph-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .graph-container h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--dark);
+        }
+
+        .chart-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+
+        .chart-controls button {
+            background: #e9ecef;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chart-controls button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .chart-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-box {
+            flex: 1;
+            min-width: 300px;
+            height: 300px;
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Forms */
+        .form-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .form-container h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--light);
+            color: var(--text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 1rem;
+            background: #f0f2f5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem;
+            background: #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            transition: background-color 0.3s ease;
+        }
+
+        .table-container h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: var(--light);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-menu a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .theme-section {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+
+        .theme-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .theme-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .theme-option.active {
+            border-color: var(--primary);
+        }
+
+        .theme-light {
+            background: #f0f2f5;
+        }
+
+        .theme-dark {
+            background: #172b4d;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+        }
+
+        /* Menu Button */
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+            background-color: var(--danger);
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+
+        .notification.warning {
+            background-color: var(--warning);
+        }
+        
+        .notification.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Filter Section */
+        .filter-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--light);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            width: 90%;
+            max-width: 400px;
+            display: none;
+        }
+
+        .auth-modal.active {
+            display: block;
+        }
+
+        .auth-modal h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .auth-tab.active {
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .datetime {
+                font-size: 0.8rem;
+            }
+
+            .chart-row {
+                flex-direction: column;
+            }
+
+            .header-actions {
+                gap: 5px;
+            }
+
+            .auth-btn, .logout-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .card .amount {
+                font-size: 1.2rem;
+            }
+
+            .filter-options {
+                flex-direction: column;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <button class="menu-btn" id="menuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo-container">
+                <img src="https://i.postimg.cc/MppL0Mgs/20250918-143029.png" alt="Logo" class="logo">
+                <h1>হাবিব</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="auth-btn" id="authBtn">লগইন</button>
+                <button class="logout-btn" id="logoutBtn" style="display: none;">লগআউট</button>
+            </div>
+            <div class="datetime" id="datetime">
+                <div id="date"></div>
+                <div id="time"></div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="home-section" class="section active">
+                <div class="summary-cards">
+                    <div class="card income">
+                        <h3>এ মাসের আয়</h3>
+                        <div class="amount" id="totalIncome">০ টাকা</div>
+                    </div>
+                    <div class="card expense">
+                        <h3>এ মাসের খরচ</h3>
+                        <div class="amount" id="totalExpense">০ টাকা</div>
+                    </div>
+                    <div class="card">
+                        <h3>এ মাসের বাজেট</h3>
+                        <div class="amount" id="monthlyBudgetDisplay">০ টাকা</div>
+                    </div>
+                    <div class="card remaining">
+                        <h3>অবশিষ্ট টাকা</h3>
+                        <div class="amount" id="remainingBalance">০ টাকা</div>
+                    </div>
+                </div>
+
+                <div class="graph-container">
+                    <h2>আয় ও ব্যয়ের চার্ট</h2>
+                    <div class="chart-controls">
+                        <button class="btn-filter active" data-filter="weekly">সাপ্তাহিক</button>
+                        <button class="btn-filter" data-filter="monthly">মাসিক</button>
+                        <button class="btn-filter" data-filter="yearly">বাৎসরিক</button>
+                    </div>
+                    <div class="chart-row">
+                        <div class="chart-box">
+                            <canvas id="incomeExpenseChart"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="income">আয় যোগ করুন</div>
+                        <div class="tab" data-tab="expense">খরচ যোগ করুন</div>
+                        <div class="tab" data-tab="budget">বাজেট তৈরি করুন</div>
+                        <div class="tab" data-tab="savings">সঞ্চয় যোগ করুন</div>
+                    </div>
+
+                    <form id="incomeForm" class="form active">
+                        <div class="form-group">
+                            <label for="incomeAmount">টাকার পরিমাণ</label>
+                            <input type="number" id="incomeAmount" placeholder="টাকার পরিমাণ লিখুন" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="incomeSource">আয়ের উৎস</label>
+                            <select id="incomeSource" required>
+                                <option value="বেতন">বেতন</option>
+                                <option value="বোনাস">বোনাস</option>
+                                <option value="পাওনা">পাওনা</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="incomeDate">তারিখ</label>
+                            <input type="date" id="incomeDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-block">আয় যোগ করুন</button>
+                    </form>
+
+                    <form id="expenseForm" class="form" style="display: none;">
+                        <div class="form-group">
+                            <label for="expenseAmount">টাকার পরিমাণ</label>
+                            <input type="number" id="expenseAmount" placeholder="টাকার পরিমাণ লিখুন" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseCategory">খরচের ক্যাটাগরি</label>
+                            <select id="expenseCategory" required>
+                                <option value="">ক্যাটাগরি নির্বাচন করুন</option>
+                                <option value="খাবার">খাবার</option>
+                                <option value="পরিবহন">পরিবহন</option>
+                                <option value="বিল">বিল</option>
+                                <option value="শপিং">শপিং</option>
+                                <option value="চিকিৎসা">চিকিৎসা</option>
+                                <option value="অন্যান্য">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseDate">তারিখ</label>
+                            <input type="date" id="expenseDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-block">খরচ যোগ করুন</button>
+                    </form>
+
+                    <form id="budgetForm" class="form" style="display: none;">
+                        <div class="form-group">
+                            <label for="budgetAmount">বাজেটের পরিমাণ</label>
+                            <input type="number" id="budgetAmount" placeholder="বাজেটের পরিমাণ লিখুন" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="budgetMonth">মাস</label>
+                            <input type="month" id="budgetMonth" required>
+                        </div>
+                        <button type="submit" class="btn btn-block">বাজেট তৈরি করুন</button>
+                    </form>
+
+                    <form id="savingsForm" class="form" style="display: none;">
+                        <div class="form-group">
+                            <label for="savingsAmount">সঞ্চয়ের পরিমাণ</label>
+                            <input type="number" id="savingsAmount" placeholder="সঞ্চয়ের পরিমাণ লিখুন" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="savingsSource">সঞ্চয়ের উৎস</label>
+                             <select id="savingsSource" required>
+                                <option value="অবশিষ্ট টাকা">অবশিষ্ট টাকা</option>
+                                <option value="বেতন">বেতন</option>
+                                <option value="বোনাস">বোনাস</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="savingsDate">তারিখ</label>
+                            <input type="date" id="savingsDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-block">সঞ্চয় যোগ করুন</button>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <h2>সাম্প্রতিক লেনদেন</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>বিবরণ</th>
+                                <th>পরিমাণ</th>
+                                <th>ধরন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTransactions">
+                            <tr>
+                                <td colspan="4" style="text-align: center;">কোন লেনদেন পাওয়া যায়নি</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="monthly-report-section" class="section">
+                <div class="filter-container">
+                    <h2>ফিল্টার অপশন</h2>
+                    <div class="filter-options">
+                        <div class="form-group">
+                            <label for="monthSelector">মাস নির্বাচন করুন</label>
+                            <input type="month" id="monthSelector" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportType">রিপোর্টের ধরন</label>
+                            <select id="reportType">
+                                <option value="summary">সারাংশ</option>
+                                <option value="detailed">বিস্তারিত</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn" id="generateReport">রিপোর্ট তৈরি করুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h2>মাসিক রিপোর্ট</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>বিবরণ</th>
+                                <th>পরিমাণ</th>
+                                <th>ধরন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyReportData">
+                            <tr>
+                                <td colspan="4" style="text-align: center;">রিপোর্ট তৈরি করতে ফিল্টার প্রয়োগ করুন</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="graph-container">
+                    <h2>মাসিক আয় ও ব্যয়ের চার্ট</h2>
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </section>
+
+            <section id="yearly-report-section" class="section">
+                <div class="filter-container">
+                    <h2>ফিল্টার অপশন</h2>
+                    <div class="filter-options">
+                        <div class="form-group">
+                            <label for="yearSelector">বছর নির্বাচন করুন</label>
+                            <select id="yearSelector">
+                                <option value="2023">২০২৩</option>
+                                <option value="2024">২০২৪</option>
+                                <option value="2025">২০২৫</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn" id="generateYearlyReport">রিপোর্ট তৈরি করুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="graph-container">
+                    <h2>বাৎসরিক আয় ও ব্যয়ের চার্ট</h2>
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+
+                <div class="table-container">
+                    <h2>বাৎসরিক রিপোর্ট</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>মাস</th>
+                                <th>আয়</th>
+                                <th>খরচ</th>
+                                <th>সঞ্চয়</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearlyReportData">
+                            <tr>
+                                <td colspan="4" style="text-align: center;">রিপোর্ট তৈরি করতে ফিল্টার প্রয়োগ করুন</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="detailed-report-section" class="section">
+                <div class="filter-container">
+                    <h2>ফিল্টার অপশন</h2>
+                    <div class="filter-options">
+                        <div class="form-group">
+                            <label for="startDate">শুরুর তারিখ</label>
+                            <input type="date" id="startDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">শেষ তারিখ</label>
+                            <input type="date" id="endDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionType">লেনদেনের ধরন</label>
+                            <select id="transactionType">
+                                <option value="all">সব</option>
+                                <option value="income">আয়</option>
+                                <option value="expense">খরচ</option>
+                                <option value="savings">সঞ্চয়</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn" id="generateDetailedReport">রিপোর্ট তৈরি করুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h2>বিস্তারিত রিপোর্ট</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>বিবরণ</th>
+                                <th>পরিমাণ</th>
+                                <th>ধরন</th>
+                                <th>ক্যাটাগরি</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedReportData">
+                            <tr>
+                                <td colspan="5" style="text-align: center;">রিপোর্ট তৈরি করতে ফিল্টার প্রয়োগ করুন</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="graph-container">
+                    <h2>ক্যাটাগরি অনুযায়ী খরচ</h2>
+                    <canvas id="detailedCategoryChart"></canvas>
+                </div>
+            </section>
+
+            <section id="budget-details-section" class="section">
+                <div class="filter-container">
+                    <h2>ফিল্টার অপশন</h2>
+                    <div class="filter-options">
+                        <div class="form-group">
+                            <label for="budgetMonthFilter">মাস নির্বাচন করুন</label>
+                            <input type="month" id="budgetMonthFilter" value="">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn" id="viewBudgetDetails">বাজেট দেখুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="card">
+                        <h3>বাজেটের পরিমাণ</h3>
+                        <div class="amount" id="budgetAmountDisplay">০ টাকা</div>
+                    </div>
+                    <div class="card expense">
+                        <h3>মোট খরচ</h3>
+                        <div class="amount" id="budgetExpenseDisplay">০ টাকা</div>
+                    </div>
+                    <div class="card remaining">
+                        <h3>অবশিষ্ট বাজেট</h3>
+                        <div class="amount" id="budgetRemainingDisplay">০ টাকা</div>
+                    </div>
+                    <div class="card">
+                        <h3>বাজেট ব্যবহার</h3>
+                        <div class="amount" id="budgetUsageDisplay">০%</div>
+                    </div>
+                </div>
+
+                <div class="graph-container">
+                    <h2>বাজেট বনাম খরচ</h2>
+                    <canvas id="budgetChart"></canvas>
+                </div>
+
+                <div class="table-container">
+                    <h2>বাজেটের বিস্তারিত</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ক্যাটাগরি</th>
+                                <th>খরচ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budgetDetailsData">
+                            <tr>
+                                <td colspan="2" style="text-align: center;">বাজেটের তথ্য দেখতে মাস নির্বাচন করুন</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="savings-section" class="section">
+                <div class="filter-container">
+                    <h2>ফিল্টার অপশন</h2>
+                    <div class="filter-options">
+                        <div class="form-group">
+                            <label for="savingsMonthSelector">মাস নির্বাচন করুন</label>
+                            <input type="month" id="savingsMonthSelector" value="">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn" id="viewSavings">সঞ্চয় দেখুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="card income">
+                        <h3>মোট সঞ্চয়</h3>
+                        <div class="amount" id="totalSavings">০ টাকা</div>
+                    </div>
+                    <div class="card">
+                        <h3>এ মাসের সঞ্চয়</h3>
+                        <div class="amount" id="monthlySavings">০ টাকা</div>
+                    </div>
+                    <div class="card">
+                         <button class="btn" id="convertSavingsBtn" style="margin-top: 1rem;">সঞ্চয়কে আয়ে রূপান্তর করুন</button>
+                    </div>
+                </div>
+
+                <div class="graph-container">
+                    <h2>সঞ্চয়ের প্রবণতা</h2>
+                    <canvas id="savingsTrendChart"></canvas>
+                </div>
+
+                <div class="table-container">
+                    <h2>সঞ্চয়ের বিস্তারিত</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th>
+                                <th>বিবরণ</th>
+                                <th>পরিমাণ</th>
+                                <th>উৎস</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savingsDetailsData">
+                            <tr>
+                                <td colspan="4" style="text-align: center;">সঞ্চয়ের তথ্য দেখতে মাস নির্বাচন করুন</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="contact-section" class="section">
+                <div class="card">
+                    <h2 style="text-align: center; margin-bottom: 1.5rem;">যোগাযোগ তথ্য</h2>
+                    <div style="text-align: center;">
+                        <h3>মোঃ হাবিবুর রহমান</h3>
+                        <p><i class="fas fa-phone"></i> ০১৭৩৭-৪৭০০২৪</p>
+                        <p><i class="fas fa-map-marker-alt"></i> কাশিডাঙ্গা, বিরল, দিনাজপুর</p>
+                        <p><i class="fas fa-envelope"></i> habibrahman.slh@gmail.com</p>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h2>বার্তা পাঠান</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="contactName">আপনার নাম</label>
+                            <input type="text" id="contactName" placeholder="আপনার নাম লিখুন" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">ইমেইল</label>
+                            <input type="email" id="contactEmail" placeholder="ইমেইল ঠিকানা লিখুন" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactMessage">বার্তা</label>
+                            <textarea id="contactMessage" rows="5" placeholder="আপনার বার্তা লিখুন" required style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-block">বার্তা পাঠান</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>© ২০২৫ আয় ব্যয় | ডেভলপার: মোঃ হাবিবুর রহমান</p>
+        </footer>
+
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>মেনু</h2>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" data-section="home-section"><i class="fas fa-home"></i> হোম</a></li>
+                <li><a href="#" data-section="monthly-report-section"><i class="fas fa-chart-pie"></i> মাসিক রিপোর্ট</a></li>
+                <li><a href="#" data-section="yearly-report-section"><i class="fas fa-chart-bar"></i> বাৎসরিক রিপোর্ট</a></li>
+                <li><a href="#" data-section="detailed-report-section"><i class="fas fa-file-alt"></i> বিস্তারিত রিপোর্ট</a></li>
+                <li><a href="#" data-section="budget-details-section"><i class="fas fa-wallet"></i> বাজেট ডিটেইলস</a></li>
+                <li><a href="#" data-section="savings-section"><i class="fas fa-piggy-bank"></i> সঞ্চয়</a></li>
+                <li><a href="#" data-section="contact-section"><i class="fas fa-address-card"></i> যোগাযোগ</a></li>
+            </ul>
+            
+            <div class="theme-section">
+                <h3>থিম পরিবর্তন</h3>
+                <div class="theme-options">
+                    <div class="theme-option theme-light active" data-theme="light"></div>
+                    <div class="theme-option theme-dark" data-theme="dark"></div>
+                </div>
+            </div>
+            
+            <div class="contact-info" style="margin-top: 2rem; padding: 1rem; background: rgba(0, 0, 0, 0.05); border-radius: 8px;">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">ডেভলপার তথ্য</h3>
+                <p><strong>মোঃ হাবিবুর রহমান</strong></p>
+                <p><i class="fas fa-phone"></i> ০১৭৩৭-৪৭০০২৪</p>
+                <p><i class="fas fa-map-marker-alt"></i> কাশিডাঙ্গা, বিরল, দিনাজপুর</p>
+            </div>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+
+        <div class="notification" id="notification">
+            <div id="notificationMessage"></div>
+        </div>
+
+        <div class="auth-modal" id="authModal">
+            <h2 id="authModalTitle">লগইন</h2>
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-auth-tab="login">লগইন</div>
+                <div class="auth-tab" data-auth-tab="register">রেজিস্ট্রেশন</div>
+            </div>
+
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginEmail">ইমেইল</label>
+                    <input type="email" id="loginEmail" placeholder="আপনার ইমেইল লিখুন" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">পাসওয়ার্ড</label>
+                    <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড লিখুন" required>
+                </div>
+                <button type="submit" class="btn btn-block">লগইন</button>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="registerName">নাম</label>
+                    <input type="text" id="registerName" placeholder="আপনার নাম লিখুন" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">ইমেইল</label>
+                    <input type="email" id="registerEmail" placeholder="আপনার ইমেইল লিখুন" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">পাসওয়ার্ড</label>
+                    <input type="password" id="registerPassword" placeholder="পাসওয়ার্ড তৈরি করুন" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="পাসওয়ার্ড নিশ্চিত করুন" required>
+                </div>
+                <button type="submit" class="btn btn-block">রেজিস্ট্রেশন</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dateElement = document.getElementById('date');
+        const timeElement = document.getElementById('time');
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const tabs = document.querySelectorAll('.tab');
+        const forms = document.querySelectorAll('.form');
+        const incomeForm = document.getElementById('incomeForm');
+        const expenseForm = document.getElementById('expenseForm');
+        const budgetForm = document.getElementById('budgetForm');
+        const savingsForm = document.getElementById('savingsForm');
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+        const sections = document.querySelectorAll('.section');
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu a');
+        const filterButtons = document.querySelectorAll('.btn-filter');
+        const convertSavingsBtn = document.getElementById('convertSavingsBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        const authBtn = document.getElementById('authBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const authModal = document.getElementById('authModal');
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        
+        // Chart.js instances
+        let incomeExpenseChart;
+        let categoryChart;
+        let monthlyChart;
+        let yearlyChart;
+        let detailedCategoryChart;
+        let budgetChart;
+        let savingsTrendChart;
+
+        // Current user
+        let currentUser = null;
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateElement.textContent = now.toLocaleDateString('bn-BD', options);
+            timeElement.textContent = now.toLocaleTimeString('bn-BD');
+        }
+
+        // Initialize the app
+        function initApp() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Check if user is logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                authBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                logoutBtn.textContent = `লগআউট (${currentUser.name})`;
+            } else {
+                authBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+            }
+            
+            // Set current month as default in month inputs
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            document.getElementById('budgetMonth').value = currentMonth;
+            document.getElementById('monthSelector').value = currentMonth;
+            document.getElementById('budgetMonthFilter').value = currentMonth;
+            document.getElementById('savingsMonthSelector').value = currentMonth;
+            
+            // Set current date in date inputs
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('incomeDate').value = today;
+            document.getElementById('expenseDate').value = today;
+            document.getElementById('savingsDate').value = today;
+            
+            // Set date range for detailed report (current month)
+            const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 2).toISOString().split('T')[0];
+            document.getElementById('startDate').value = firstDayOfMonth;
+            document.getElementById('endDate').value = today;
+            
+            checkForMonthlyRollover();
+            updateAllUI();
+            
+            setupEventListeners();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Sidebar menu navigation
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.getAttribute('data-section');
+                    
+                    if (!currentUser) {
+                        showNotification('ফিচারটি ব্যবহার করতে অনুগ্রহ করে লগইন করুন।', 'warning');
+                        sidebar.classList.remove('open');
+                        overlay.classList.remove('active');
+                        return;
+                    }
+                    
+                    sidebarLinks.forEach(item => item.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                    
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('active');
+                    
+                    if (sectionId === 'monthly-report-section') updateMonthlyReport();
+                    else if (sectionId === 'yearly-report-section') updateYearlyReport();
+                    else if (sectionId === 'detailed-report-section') updateDetailedReport();
+                    else if (sectionId === 'budget-details-section') updateBudgetDetails();
+                    else if (sectionId === 'savings-section') updateSavingsDetails();
+                });
+            });
+            
+            // Filter buttons for charts
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const filter = button.getAttribute('data-filter');
+                    renderCharts(filter);
+                });
+            });
+            
+            // Report generation buttons
+            document.getElementById('generateReport').addEventListener('click', updateMonthlyReport);
+            document.getElementById('generateYearlyReport').addEventListener('click', updateYearlyReport);
+            document.getElementById('generateDetailedReport').addEventListener('click', updateDetailedReport);
+            document.getElementById('viewBudgetDetails').addEventListener('click', updateBudgetDetails);
+            document.getElementById('viewSavings').addEventListener('click', updateSavingsDetails);
+            
+            // Contact form
+            document.getElementById('contactForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showNotification('আপনার বার্তা পাঠানো হয়েছে! আমরা শীঘ্রই যোগাযোগ করব।', 'success');
+                document.getElementById('contactForm').reset();
+            });
+
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Theme options
+            themeOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const theme = option.getAttribute('data-theme');
+                    setTheme(theme);
+                });
+            });
+            
+            // Auth button
+            authBtn.addEventListener('click', () => {
+                authModal.classList.add('active');
+                overlay.classList.add('active');
+            });
+            
+            // Logout button
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            // Auth tabs
+            authTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-auth-tab');
+                    authTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                    document.getElementById(`${tabName}Form`).classList.add('active');
+                });
+            });
+            
+            // Login form
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            // Register form
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleRegister();
+            });
+            
+            // Close auth modal when clicking outside
+            overlay.addEventListener('click', () => {
+                authModal.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            // Event listener for converting savings
+            convertSavingsBtn.addEventListener('click', convertSavingsToIncome);
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        }
+        
+        // Set theme
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeToggle.innerHTML = theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            themeOptions.forEach(option => {
+                option.classList.toggle('active', option.getAttribute('data-theme') === theme);
+            });
+        }
+
+        // Handle login
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                authBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                logoutBtn.textContent = `লগআউট (${currentUser.name})`;
+                authModal.classList.remove('active');
+                overlay.classList.remove('active');
+                showNotification('সফলভাবে লগইন করা হয়েছে!', 'success');
+                updateAllUI();
+            } else {
+                showNotification('ইমেইল বা পাসওয়ার্ড ভুল!', 'danger');
+            }
+        }
+        
+        // Handle register
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showNotification('পাসওয়ার্ড মেলে না!', 'danger');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            if (users.some(u => u.email === email)) {
+                showNotification('এই ইমেইলটি ইতিমধ্যে ব্যবহার করা হয়েছে!', 'danger');
+                return;
+            }
+            
+            const newUser = { id: Date.now(), name, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            authBtn.style.display = 'none';
+            logoutBtn.style.display = 'block';
+            logoutBtn.textContent = `লগআউট (${currentUser.name})`;
+            
+            // Create user-specific data storage
+            const userDataKey = `budgetData_${newUser.id}`;
+            const sampleData = {
+                incomes: [], expenses: [], budgets: [], savings: [], lastProcessedMonth: ''
+            };
+            localStorage.setItem(userDataKey, JSON.stringify(sampleData));
+            
+            authModal.classList.remove('active');
+            overlay.classList.remove('active');
+            showNotification('সফলভাবে রেজিস্ট্রেশন করা হয়েছে!', 'success');
+            updateAllUI();
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            authBtn.style.display = 'block';
+            logoutBtn.style.display = 'none';
+            showNotification('সফলভাবে লগআউট করা হয়েছে!', 'success');
+            // Reset UI for logged out state
+            updateAllUI();
+            // Go back to home section
+            sidebarLinks.forEach(link => link.classList.remove('active'));
+            document.querySelector('[data-section="home-section"]').classList.add('active');
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById('home-section').classList.add('active');
+        }
+
+        // Get data from localStorage
+        function getData() {
+            if (!currentUser) {
+                return { incomes: [], expenses: [], budgets: [], savings: [], lastProcessedMonth: '' };
+            }
+            
+            const userDataKey = `budgetData_${currentUser.id}`;
+            return JSON.parse(localStorage.getItem(userDataKey) || '{}') || { incomes: [], expenses: [], budgets: [], savings: [], lastProcessedMonth: '' };
+        }
+
+        // Save data to localStorage
+        function saveData(data) {
+            if (!currentUser) return;
+            const userDataKey = `budgetData_${currentUser.id}`;
+            localStorage.setItem(userDataKey, JSON.stringify(data));
+        }
+
+        // A single function to update all UI elements
+        function updateAllUI() {
+            updateSummary();
+            updateRecentTransactions();
+            renderCharts();
+        }
+
+        // Update Summary
+        function updateSummary() {
+            const data = getData();
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            const totalIncomeThisMonth = data.incomes
+                .filter(income => income.date.startsWith(currentMonth))
+                .reduce((sum, income) => sum + income.amount, 0);
+
+            const totalExpenseThisMonth = data.expenses
+                .filter(expense => expense.date.startsWith(currentMonth))
+                .reduce((sum, expense) => sum + expense.amount, 0);
+
+            const budgetForThisMonth = data.budgets.find(b => b.month === currentMonth)?.amount || 0;
+
+            const totalIncomeEver = data.incomes.reduce((sum, i) => sum + i.amount, 0);
+            const totalExpensesEver = data.expenses.reduce((sum, e) => sum + e.amount, 0);
+            const totalSavingsEver = data.savings.reduce((sum, s) => sum + s.amount, 0);
+            
+            const remainingBalance = totalIncomeEver - totalExpensesEver - totalSavingsEver;
+
+            document.getElementById('totalIncome').textContent = `${totalIncomeThisMonth.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('totalExpense').textContent = `${totalExpenseThisMonth.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('monthlyBudgetDisplay').textContent = `${budgetForThisMonth.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('remainingBalance').textContent = `${remainingBalance.toLocaleString('bn-BD')} টাকা`;
+            
+            if (budgetForThisMonth > 0 && totalExpenseThisMonth > budgetForThisMonth) {
+                showNotification(`সতর্কতা: আপনার এ মাসের খরচ বাজেট অতিক্রম করেছে!`, 'warning');
+            }
+        }
+
+        // Update recent transactions table
+        function updateRecentTransactions() {
+            const data = getData();
+            const transactions = [
+                ...data.incomes.map(income => ({ ...income, type: 'আয়' })),
+                ...data.expenses.map(expense => ({ ...expense, type: 'খরচ' })),
+                ...data.savings.map(saving => ({ ...saving, type: 'সঞ্চয়' }))
+            ];
+            
+            transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const recentTransactions = transactions.slice(0, 5);
+            
+            const tbody = document.getElementById('recentTransactions');
+            tbody.innerHTML = '';
+            
+            if (recentTransactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">কোন লেনদেন পাওয়া যায়নি</td></tr>';
+                return;
+            }
+            
+            recentTransactions.forEach(transaction => {
+                const tr = document.createElement('tr');
+                const date = new Date(transaction.date).toLocaleDateString('bn-BD');
+                const description = transaction.source || transaction.category;
+                const amount = transaction.amount.toLocaleString('bn-BD');
+                const type = transaction.type;
+                
+                tr.innerHTML = `<td>${date}</td><td>${description}</td><td>${amount} টাকা</td><td>${type}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Function to handle monthly rollover
+        function checkForMonthlyRollover() {
+            if (!currentUser) return;
+            const data = getData();
+            const now = new Date();
+            const currentMonth = now.toISOString().slice(0, 7);
+            
+            const lastProcessedMonth = data.lastProcessedMonth || currentMonth;
+
+            if (currentMonth > lastProcessedMonth) {
+                const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const prevMonth = prevMonthDate.toISOString().slice(0, 7);
+
+                const expenseLastMonth = data.expenses
+                    .filter(e => e.date.startsWith(prevMonth))
+                    .reduce((sum, e) => sum + e.amount, 0);
+
+                const budgetLastMonth = data.budgets.find(b => b.month === prevMonth)?.amount || 0;
+
+                let autoSavedAmount = 0;
+                let remainingBudget = budgetLastMonth - expenseLastMonth;
+                if (remainingBudget > 0) {
+                    autoSavedAmount += remainingBudget;
+                }
+                
+                if (autoSavedAmount > 0) {
+                    data.savings.push({
+                        id: Date.now(),
+                        amount: autoSavedAmount,
+                        source: 'অবশিষ্ট বাজেট',
+                        date: new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, 0).toISOString().split('T')[0]
+                    });
+                     showNotification(`${autoSavedAmount.toLocaleString('bn-BD')} টাকা অব্যবহৃত বাজেট থেকে সঞ্চয় করা হয়েছে।`, 'success');
+                }
+
+                data.lastProcessedMonth = currentMonth;
+                saveData(data);
+            } else if (!data.lastProcessedMonth) {
+                data.lastProcessedMonth = currentMonth;
+                saveData(data);
+            }
+        }
+        
+        // Function to convert all savings to income
+        function convertSavingsToIncome() {
+            if (!currentUser) {
+                showNotification('ফিচারটি ব্যবহার করতে অনুগ্রহ করে লগইন করুন।', 'warning');
+                return;
+            }
+            const data = getData();
+            const totalSavings = data.savings.reduce((sum, s) => sum + s.amount, 0);
+
+            if (totalSavings <= 0) {
+                showNotification('আয় রূপান্তর করার মতো কোনো সঞ্চয় নেই।', 'warning');
+                return;
+            }
+
+            data.incomes.push({
+                id: Date.now(),
+                amount: totalSavings,
+                source: 'সঞ্চয় থেকে আয়',
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            data.savings = [];
+            saveData(data);
+
+            showNotification(`${totalSavings.toLocaleString('bn-BD')} টাকা সফলভাবে আয়ে যোগ করা হয়েছে!`, 'success');
+            updateAllUI();
+            updateSavingsDetails();
+        }
+        
+        // Render charts
+        function renderCharts(filter = 'monthly') {
+            const data = getData();
+            let labels = [], incomeData = [], expenseData = [];
+            
+            if (filter === 'weekly') {
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toISOString().split('T')[0];
+                    labels.push(date.toLocaleDateString('bn-BD', {day: 'numeric', month: 'short'}));
+                    incomeData.push(data.incomes.filter(inc => inc.date === dateString).reduce((sum, inc) => sum + inc.amount, 0));
+                    expenseData.push(data.expenses.filter(exp => exp.date === dateString).reduce((sum, exp) => sum + exp.amount, 0));
+                }
+            } else if (filter === 'yearly') {
+                const currentYear = new Date().getFullYear();
+                for (let i = 0; i < 12; i++) {
+                    const monthName = new Date(currentYear, i).toLocaleDateString('bn-BD', { month: 'long' });
+                    labels.push(monthName);
+                    const yearMonth = `${currentYear}-${(i + 1).toString().padStart(2, '0')}`;
+                    incomeData.push(data.incomes.filter(inc => inc.date.startsWith(yearMonth)).reduce((sum, inc) => sum + inc.amount, 0));
+                    expenseData.push(data.expenses.filter(exp => exp.date.startsWith(yearMonth)).reduce((sum, exp) => sum + exp.amount, 0));
+                }
+            } else { // monthly
+                 const currentMonth = new Date().toISOString().slice(0, 7);
+                 const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+                 for (let i = 1; i <= daysInMonth; i++) {
+                    labels.push(i.toString());
+                    const dateString = `${currentMonth}-${i.toString().padStart(2, '0')}`;
+                    incomeData.push(data.incomes.filter(inc => inc.date === dateString).reduce((sum, inc) => sum + inc.amount, 0));
+                    expenseData.push(data.expenses.filter(exp => exp.date === dateString).reduce((sum, exp) => sum + exp.amount, 0));
+                 }
+            }
+            
+            const categories = {};
+            data.expenses.filter(exp => exp.date.startsWith(new Date().toISOString().slice(0, 7))).forEach(expense => {
+                categories[expense.category] = (categories[expense.category] || 0) + expense.amount;
+            });
+            
+            const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+            if (incomeExpenseChart) incomeExpenseChart.destroy();
+            incomeExpenseChart = new Chart(incomeExpenseCtx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'আয়', data: incomeData, backgroundColor: 'rgba(75, 192, 192, 0.7)' }, { label: 'খরচ', data: expenseData, backgroundColor: 'rgba(255, 99, 132, 0.7)' }] }, options: { responsive: true, scales: { y: { beginAtZero: true } } } });
+
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(categoryCtx, { type: 'pie', data: { labels: Object.keys(categories), datasets: [{ data: Object.values(categories), backgroundColor: ['#f72585', '#b5179e', '#7209b7', '#560bad', '#480ca8', '#3a0ca3'] }] }, options: { responsive: true, plugins: { legend: { position: 'bottom' } } } });
+        }
+
+        // Update monthly report
+        function updateMonthlyReport() {
+            if (!currentUser) return;
+            const month = document.getElementById('monthSelector').value;
+            const data = getData();
+            const transactions = [
+                ...data.incomes.filter(i => i.date.startsWith(month)).map(i => ({ ...i, type: 'আয়' })),
+                ...data.expenses.filter(e => e.date.startsWith(month)).map(e => ({ ...e, type: 'খরচ' })),
+                ...data.savings.filter(s => s.date.startsWith(month)).map(s => ({ ...s, type: 'সঞ্চয়' }))
+            ].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            const tbody = document.getElementById('monthlyReportData');
+            tbody.innerHTML = '';
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">এই মাসে কোন লেনদেন পাওয়া যায়নি</td></tr>';
+            } else {
+                transactions.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${new Date(t.date).toLocaleDateString('bn-BD')}</td><td>${t.source || t.category}</td><td>${t.amount.toLocaleString('bn-BD')} টাকা</td><td>${t.type}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const totalIncome = transactions.filter(t => t.type === 'আয়').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = transactions.filter(t => t.type === 'খরচ').reduce((sum, t) => sum + t.amount, 0);
+            const totalSavings = transactions.filter(t => t.type === 'সঞ্চয়').reduce((sum, t) => sum + t.amount, 0);
+
+            const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            if (monthlyChart) monthlyChart.destroy();
+            monthlyChart = new Chart(monthlyCtx, { type: 'doughnut', data: { labels: ['আয়', 'খরচ', 'সঞ্চয়'], datasets: [{ data: [totalIncome, totalExpense, totalSavings], backgroundColor: ['#4cc9f0', '#f72585', '#4361ee'] }] }, options: { responsive: true } });
+        }
+
+        // Update yearly report
+        function updateYearlyReport() {
+            if (!currentUser) return;
+            const year = document.getElementById('yearSelector').value;
+            const data = getData();
+            const monthNames = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            
+            const yearlyData = monthNames.map((monthName, i) => {
+                const yearMonth = `${year}-${(i + 1).toString().padStart(2, '0')}`;
+                return {
+                    month: monthName,
+                    income: data.incomes.filter(inc => inc.date.startsWith(yearMonth)).reduce((sum, inc) => sum + inc.amount, 0),
+                    expense: data.expenses.filter(exp => exp.date.startsWith(yearMonth)).reduce((sum, exp) => sum + exp.amount, 0),
+                    savings: data.savings.filter(s => s.date.startsWith(yearMonth)).reduce((sum, s) => sum + s.amount, 0)
+                };
+            });
+
+            const tbody = document.getElementById('yearlyReportData');
+            tbody.innerHTML = '';
+            yearlyData.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${d.month}</td><td>${d.income.toLocaleString('bn-BD')} টাকা</td><td>${d.expense.toLocaleString('bn-BD')} টাকা</td><td>${d.savings.toLocaleString('bn-BD')} টাকা</td>`;
+                tbody.appendChild(tr);
+            });
+
+            const yearlyCtx = document.getElementById('yearlyChart').getContext('2d');
+            if (yearlyChart) yearlyChart.destroy();
+            yearlyChart = new Chart(yearlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: monthNames,
+                    datasets: [
+                        { label: 'আয়', data: yearlyData.map(d => d.income), backgroundColor: 'rgba(75, 192, 192, 0.7)' },
+                        { label: 'খরচ', data: yearlyData.map(d => d.expense), backgroundColor: 'rgba(255, 99, 132, 0.7)' },
+                        { label: 'সঞ্চয়', data: yearlyData.map(d => d.savings), backgroundColor: 'rgba(54, 162, 235, 0.7)' }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // Update detailed report
+        function updateDetailedReport() {
+            if (!currentUser) return;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const type = document.getElementById('transactionType').value;
+            const data = getData();
+
+            let transactions = [];
+            if (type === 'all' || type === 'income') transactions.push(...data.incomes.map(i => ({ ...i, type: 'আয়', category: '' })));
+            if (type === 'all' || type === 'expense') transactions.push(...data.expenses.map(e => ({ ...e, type: 'খরচ', source: '' })));
+            if (type === 'all' || type === 'savings') transactions.push(...data.savings.map(s => ({ ...s, type: 'সঞ্চয়', category: '' })));
+
+            transactions = transactions
+                .filter(t => t.date >= startDate && t.date <= endDate)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const tbody = document.getElementById('detailedReportData');
+            tbody.innerHTML = '';
+            transactions.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${new Date(t.date).toLocaleDateString('bn-BD')}</td><td>${t.source || t.category}</td><td>${t.amount.toLocaleString('bn-BD')} টাকা</td><td>${t.type}</td><td>${t.category || '-'}</td>`;
+                tbody.appendChild(tr);
+            });
+
+            const categoryData = {};
+            transactions.filter(t => t.type === 'খরচ').forEach(t => {
+                categoryData[t.category] = (categoryData[t.category] || 0) + t.amount;
+            });
+            const categoryCtx = document.getElementById('detailedCategoryChart').getContext('2d');
+            if (detailedCategoryChart) detailedCategoryChart.destroy();
+            detailedCategoryChart = new Chart(categoryCtx, { type: 'pie', data: { labels: Object.keys(categoryData), datasets: [{ data: Object.values(categoryData), backgroundColor: ['#f72585', '#b5179e', '#7209b7', '#560bad', '#480ca8', '#3a0ca3'] }] }, options: { responsive: true } });
+        }
+
+        // Update budget details
+        function updateBudgetDetails() {
+            if (!currentUser) return;
+            const month = document.getElementById('budgetMonthFilter').value;
+            const data = getData();
+            const budget = data.budgets.find(b => b.month === month);
+            
+            if (!budget) {
+                document.getElementById('budgetAmountDisplay').textContent = '০ টাকা';
+                document.getElementById('budgetExpenseDisplay').textContent = '০ টাকা';
+                document.getElementById('budgetRemainingDisplay').textContent = '০ টাকা';
+                document.getElementById('budgetUsageDisplay').textContent = '০%';
+                document.getElementById('budgetDetailsData').innerHTML = '<tr><td colspan="2" style="text-align: center;">এই মাসের জন্য কোন বাজেট সেট করা নেই</td></tr>';
+                if(budgetChart) budgetChart.destroy();
+                return;
+            }
+
+            const monthlyExpenses = data.expenses.filter(e => e.date.startsWith(month));
+            const totalExpense = monthlyExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const remainingBudget = budget.amount - totalExpense;
+            const usage = budget.amount > 0 ? (totalExpense / budget.amount) * 100 : 0;
+            
+            document.getElementById('budgetAmountDisplay').textContent = `${budget.amount.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('budgetExpenseDisplay').textContent = `${totalExpense.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('budgetRemainingDisplay').textContent = `${remainingBudget.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('budgetUsageDisplay').textContent = `${usage.toFixed(2)}%`;
+
+            const categoryExpenses = {};
+            monthlyExpenses.forEach(e => {
+                categoryExpenses[e.category] = (categoryExpenses[e.category] || 0) + e.amount;
+            });
+            
+            const tbody = document.getElementById('budgetDetailsData');
+            tbody.innerHTML = '';
+            Object.keys(categoryExpenses).forEach(category => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${category}</td><td>${categoryExpenses[category].toLocaleString('bn-BD')} টাকা</td>`;
+                tbody.appendChild(tr);
+            });
+
+            const budgetCtx = document.getElementById('budgetChart').getContext('2d');
+            if (budgetChart) budgetChart.destroy();
+            budgetChart = new Chart(budgetCtx, { type: 'bar', data: { labels: ['বাজেট', 'খরচ', 'অবশিষ্ট'], datasets: [{ data: [budget.amount, totalExpense, Math.max(0, remainingBudget)], backgroundColor: ['#4361ee', '#f72585', '#4cc9f0'] }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+        }
+
+        // Update savings details
+        function updateSavingsDetails() {
+            if (!currentUser) return;
+            const month = document.getElementById('savingsMonthSelector').value;
+            const data = getData();
+            
+            const totalSavings = data.savings.reduce((sum, s) => sum + s.amount, 0);
+            const monthlyTotal = data.savings.filter(s => s.date.startsWith(month)).reduce((sum, s) => sum + s.amount, 0);
+
+            document.getElementById('totalSavings').textContent = `${totalSavings.toLocaleString('bn-BD')} টাকা`;
+            document.getElementById('monthlySavings').textContent = `${monthlyTotal.toLocaleString('bn-BD')} টাকা`;
+
+            const tbody = document.getElementById('savingsDetailsData');
+            const monthlySavingsList = data.savings.filter(s => s.date.startsWith(month));
+            tbody.innerHTML = '';
+            if (monthlySavingsList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">এই মাসে কোন সঞ্চয় পাওয়া যায়নি</td></tr>';
+            } else {
+                monthlySavingsList.forEach(s => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${new Date(s.date).toLocaleDateString('bn-BD')}</td><td>সঞ্চয়</td><td>${s.amount.toLocaleString('bn-BD')} টাকা</td><td>${s.source}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+            
+            const labels = [];
+            const trendData = [];
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date();
+                date.setMonth(date.getMonth() - i);
+                const yearMonth = date.toISOString().slice(0, 7);
+                labels.push(date.toLocaleDateString('bn-BD', { month: 'short' }));
+                trendData.push(data.savings.filter(s => s.date.startsWith(yearMonth)).reduce((sum, s) => sum + s.amount, 0));
+            }
+            const savingsCtx = document.getElementById('savingsTrendChart').getContext('2d');
+            if (savingsTrendChart) savingsTrendChart.destroy();
+            savingsTrendChart = new Chart(savingsCtx, { type: 'line', data: { labels: labels, datasets: [{ label: 'সঞ্চয়', data: trendData, borderColor: '#4361ee', tension: 0.4, fill: true }] }, options: { responsive: true } });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'danger') {
+            notification.classList.remove('success', 'warning', 'danger');
+            notification.classList.add(type);
+            notificationMessage.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 4000);
+        }
+
+        // Event Listeners
+        menuBtn.addEventListener('click', () => { sidebar.classList.add('open'); overlay.classList.add('active'); });
+        closeSidebar.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('active'); });
+        overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('active'); });
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                forms.forEach(form => form.style.display = 'none');
+                document.getElementById(`${tab.getAttribute('data-tab')}Form`).style.display = 'block';
+            });
+        });
+
+        // Form submissions
+        incomeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) { showNotification('অনুগ্রহ করে লগইন করুন।', 'warning'); return; }
+            const amount = parseInt(incomeAmount.value);
+            if (amount < 0) { showNotification('টাকার পরিমাণ নেতিবাচক হতে পারে না।', 'danger'); return; }
+            const data = getData();
+            data.incomes.push({ id: Date.now(), amount: amount, source: incomeSource.value, date: incomeDate.value });
+            saveData(data);
+            updateAllUI();
+            incomeForm.reset();
+            incomeDate.value = new Date().toISOString().split('T')[0];
+            showNotification('আয় সফলভাবে যোগ করা হয়েছে!', 'success');
+        });
+
+        expenseForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) { showNotification('অনুগ্রহ করে লগইন করুন।', 'warning'); return; }
+            const amount = parseInt(expenseAmount.value);
+            if (amount < 0) { showNotification('টাকার পরিমাণ নেতিবাচক হতে পারে না।', 'danger'); return; }
+            const data = getData();
+            data.expenses.push({ id: Date.now(), amount: amount, category: expenseCategory.value, date: expenseDate.value });
+            saveData(data);
+            updateAllUI();
+            expenseForm.reset();
+            expenseDate.value = new Date().toISOString().split('T')[0];
+            showNotification('খরচ সफলভাবে যোগ করা হয়েছে!', 'success');
+        });
+
+        // MODIFIED: budgetForm submission for cumulative budget
+        budgetForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) { showNotification('অনুগ্রহ করে লগইন করুন।', 'warning'); return; }
+            const amount = parseInt(budgetAmount.value);
+            if (amount < 0) { showNotification('টাকার পরিমাণ নেতিবাচক হতে পারে না।', 'danger'); return; }
+            const month = budgetMonth.value;
+            const data = getData();
+            
+            const existingBudgetIndex = data.budgets.findIndex(b => b.month === month);
+            if (existingBudgetIndex !== -1) {
+                data.budgets[existingBudgetIndex].amount += amount; // Add to existing budget
+            } else {
+                data.budgets.push({ month, amount });
+            }
+            
+            saveData(data);
+            updateAllUI();
+            budgetForm.reset();
+            budgetMonth.value = new Date().toISOString().slice(0, 7);
+            showNotification('বাজেট সফলভাবে আপডেট করা হয়েছে!', 'success');
+        });
+
+        savingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) { showNotification('অনুগ্রহ করে লগইন করুন।', 'warning'); return; }
+            const amount = parseInt(savingsAmount.value);
+            if (amount < 0) { showNotification('টাকার পরিমাণ নেতিবাচক হতে পারে না।', 'danger'); return; }
+            const data = getData();
+            data.savings.push({ id: Date.now(), amount: amount, source: savingsSource.value, date: savingsDate.value });
+            saveData(data);
+            updateAllUI();
+            savingsForm.reset();
+            savingsDate.value = new Date().toISOString().split('T')[0];
+            showNotification('সঞ্চয় সফলভাবে যোগ করা হয়েছে!', 'success');
+        });
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        // ... আপনার আগের সব জাভাস্ক্রিপ্ট কোড এখানে থাকবে ...
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+  
+    </script>
+</body>
+</html>
